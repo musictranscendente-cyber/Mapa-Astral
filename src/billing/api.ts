@@ -1,6 +1,7 @@
 import { authConfigured, supabase } from '../lib/supabase'
 import { getLang, t } from '../i18n'
 import { getCurrency } from './currency'
+import { attributionSource } from '../lib/analytics'
 import { EMPTY_ACCESS, buildAccess, type AccessData, type AnalysisLogRow, type EntitlementRow, type ProductKey, type PurchaseRow, type Scope } from './rules'
 
 /** Paid features are on unless the build sets VITE_BILLING=off (see docs/configurar-pagamentos.md). */
@@ -43,7 +44,7 @@ export async function fetchPurchases(): Promise<PurchaseSummary[]> {
 export async function startCheckout(product: ProductKey, scope: Scope = {}, label = ''): Promise<void> {
   if (!supabase) throw new Error(t('Pagamentos indisponíveis.'))
   const { data, error } = await supabase.functions.invoke<{ url?: string; error?: string }>('checkout', {
-    body: { product, scope, label: label.slice(0, 80), currency: getCurrency(), lang: getLang() },
+    body: { product, scope, label: label.slice(0, 80), currency: getCurrency(), lang: getLang(), source: attributionSource() },
   })
   if (error || !data?.url) {
     // Show the server's reason (e.g. a payment provider setting) next to the friendly message.

@@ -83,7 +83,7 @@ export function PrivacyEn() {
         <ul>
           <li><b>Birth data</b> (name, date, time and place) you enter to calculate charts — yours and those of other people you add.</li>
           <li><b>Account data</b>: e-mail and, if you sign in with Google, your profile name and photo.</li>
-          <li><b>Purchases</b>: product, amount, date and payment status. Payment details stay with Stripe or Mercado Pago.</li>
+          <li><b>Purchases</b>: product, amount, date, payment status and the channel that brought you (e.g. a shared link). Payment details stay with Stripe or Mercado Pago.</li>
           <li><b>Analysis usage</b>: how many full analyses were generated, to manage your allowance.</li>
           <li><b>Anonymous visit counts</b>: a random device code, with no name, e-mail or IP address, to know how many people use the app and where they come from (e.g. a shared link).</li>
           <li><b>Location</b>: only when you tap "Where I am". We do not keep a location history.</li>

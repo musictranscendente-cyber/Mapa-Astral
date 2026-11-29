@@ -55,6 +55,11 @@ export function StatsCard() {
           {' '}<code>supabase/migrations/0003_acessos.sql</code> e clique em <b>Run</b>.
         </p>
       )}
+      {stats && !stats.sales && (
+        <p className="warn small">
+          Para ver as vendas por canal, rode <code>supabase/migrations/0004_vendas_por_canal.sql</code> no SQL Editor do Supabase.
+        </p>
+      )}
       {stats && <StatsBody stats={stats} days={days} />}
     </section>
   )
@@ -132,6 +137,28 @@ function StatsBody({ stats, days }: { stats: AppStats; days: number }) {
               <li key={s.origem}><span>{SOURCE_LABEL[s.origem] ?? s.origem}</span><small className="muted">{s.visitas}</small></li>
             ))}
           </ul>
+        </>
+      )}
+
+      {stats.sales && (
+        <>
+          <p className="eyebrow">Vendas por canal</p>
+          {stats.sales.length === 0 ? (
+            <p className="muted small">Nenhuma venda neste período.</p>
+          ) : (
+            <ul className="purchase-list">
+              {stats.sales.map((s) => (
+                <li key={s.origem}>
+                  <span>{SOURCE_LABEL[s.origem] ?? s.origem}</span>
+                  <small className="muted">
+                    {s.vendas} {s.vendas === 1 ? 'venda' : 'vendas'}
+                    {Number(s.brl) > 0 && ` · ${Number(s.brl).toLocaleString('pt-BR', { style: 'currency', currency: 'BRL' })}`}
+                    {Number(s.usd) > 0 && ` · ${Number(s.usd).toLocaleString('en-US', { style: 'currency', currency: 'USD' })}`}
+                  </small>
+                </li>
+              ))}
+            </ul>
+          )}
         </>
       )}
     </>
