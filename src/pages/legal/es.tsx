@@ -84,7 +84,7 @@ export function PrivacyEs() {
         <ul>
           <li><b>Datos de nacimiento</b> (nombre, fecha, hora y lugar) que ingresas para calcular las cartas — tuyas y de otras personas que registres.</li>
           <li><b>Datos de la cuenta</b>: e-mail y, si entras con Google, nombre y foto del perfil.</li>
-          <li><b>Compras</b>: producto, monto, fecha y estado del pago. Los datos de pago quedan en Stripe o Mercado Pago.</li>
+          <li><b>Compras</b>: producto, monto, fecha, estado del pago y el canal de origen (p. ej., un enlace compartido). Los datos de pago quedan en Stripe o Mercado Pago.</li>
           <li><b>Uso de los análisis</b>: cuántos análisis completos se generaron, para controlar tu cuota.</li>
           <li><b>Conteo anónimo de visitas</b>: un código aleatorio del dispositivo, sin nombre, e-mail ni dirección IP, para saber cuántas personas usan la app y de dónde vienen (por ej.: un enlace compartido).</li>
           <li><b>Ubicación</b>: solo cuando tocas "Dónde estoy". No guardamos tu historial de ubicación.</li>

@@ -117,7 +117,7 @@ function Privacy() {
         <ul>
           <li><b>Dados de nascimento</b> (nome, data, hora e local) que você informa para calcular os mapas — seus e de outras pessoas que você cadastrar.</li>
           <li><b>Dados da conta</b>: e-mail e, se entrar com Google, nome e foto do perfil.</li>
-          <li><b>Compras</b>: produto, valor, data e situação do pagamento. Os dados de pagamento ficam com o Mercado Pago ou o Stripe.</li>
+          <li><b>Compras</b>: produto, valor, data, situação do pagamento e o canal de origem (ex.: link compartilhado). Os dados de pagamento ficam com o Mercado Pago ou o Stripe.</li>
           <li><b>Uso das análises</b>: quantas análises completas foram geradas, para controlar o saldo.</li>
           <li><b>Contagem de acessos anônima</b>: um código aleatório do aparelho, sem nome, e-mail ou endereço IP, para saber quantas pessoas usam o app e de onde vêm (ex.: link compartilhado).</li>
           <li><b>Localização</b>: só quando você toca em "Onde estou", para calcular a revolução solar. Não guardamos seu histórico de localização.</li>

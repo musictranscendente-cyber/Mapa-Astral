@@ -30,7 +30,7 @@ Deno.serve(async (req) => {
   const user = await requestUser(req, admin)
   if (!user) return json({ error: 'Entre na sua conta para comprar.' }, 401)
 
-  let body: { product?: string; scope?: Scope; label?: string; currency?: string; lang?: string }
+  let body: { product?: string; scope?: Scope; label?: string; currency?: string; lang?: string; source?: string }
   try { body = await req.json() } catch { return json({ error: 'JSON inválido' }, 400) }
   if (!isProductKey(body.product)) return json({ error: 'Produto inválido.' }, 400)
   const product = PRODUCTS[body.product]
@@ -39,15 +39,15 @@ Deno.serve(async (req) => {
   const label = typeof body.label === 'string' ? body.label.slice(0, 80) : null
   const currency: Currency = body.currency === 'USD' ? 'USD' : 'BRL'
   const lang = body.lang === 'en' || body.lang === 'es' ? body.lang : 'pt'
+  const source = typeof body.source === 'string' && body.source.trim() ? body.source.trim().toLowerCase().slice(0, 60) : 'direto'
   const token = Deno.env.get(currency === 'USD' ? 'STRIPE_SECRET_KEY' : 'MP_ACCESS_TOKEN')
   if (!token) return json({ error: 'Pagamentos ainda não configurados.' }, 503)
   const amount = priceOf(product.key, currency)
 
-  const { data: purchase, error } = await admin
-    .from('purchases')
-    .insert({ user_id: user.id, product: product.key, label, grants, amount })
-    .select('id')
-    .single()
+  const row = { user_id: user.id, product: product.key, label, grants, amount }
+  let { data: purchase, error } = await admin.from('purchases').insert({ ...row, source }).select('id').single()
+  // Before migration 0004 the "source" column does not exist yet: keep selling without the channel.
+  if (error) ({ data: purchase, error } = await admin.from('purchases').insert(row).select('id').single())
   if (error) return json({ error: 'Não foi possível criar o pedido.' }, 500)
 
   const name = lang === 'pt' ? product.name : PRODUCT_NAMES[lang][product.key]

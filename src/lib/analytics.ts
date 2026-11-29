@@ -8,6 +8,22 @@ export type EventKind = 'visita' | 'mapa' | 'compartilhar'
 
 const VISITOR = 'mapa-astral:visitante'
 const LAST_DAY = 'mapa-astral:visita-dia'
+/** Last channel that brought this device (link tag or another site), kept for 30 days to credit purchases. */
+const CHANNEL = 'cosmic-sky:canal'
+const CHANNEL_DAYS = 30
+
+function rememberChannel(source: string) {
+  try { localStorage.setItem(CHANNEL, JSON.stringify({ source, at: Date.now() })) } catch { /* storage blocked */ }
+}
+
+/** The channel to credit a purchase to: the last tagged link or site within 30 days, else "direto". */
+export function attributionSource(): string {
+  try {
+    const saved = JSON.parse(localStorage.getItem(CHANNEL) ?? 'null') as { source?: string; at?: number } | null
+    if (saved?.source && saved.at && Date.now() - saved.at < CHANNEL_DAYS * 86400000) return saved.source.slice(0, 60)
+  } catch { /* ignore */ }
+  return 'direto'
+}
 
 function visitorId(): string {
   try {
@@ -35,16 +51,19 @@ function visitSource(): string {
     const campaign = url.searchParams.get('utm_campaign')
     for (const k of ['ref', 'utm_source', 'utm_medium', 'utm_campaign', 'utm_content', 'utm_term']) url.searchParams.delete(k)
     window.history.replaceState(null, '', url.pathname + url.search + url.hash)
-    return (campaign ? `${ref} · ${campaign}` : ref).toLowerCase()
+    const source = (campaign ? `${ref} · ${campaign}` : ref).toLowerCase()
+    rememberChannel(source)
+    return source
   }
   try {
     const host = document.referrer ? new URL(document.referrer).hostname.replace(/^www\./, '') : ''
     if (host && host !== window.location.hostname) {
-      if (/instagram/.test(host)) return 'instagram'
-      if (/whatsapp|wa\.me/.test(host)) return 'whatsapp'
-      if (/facebook|fb\./.test(host)) return 'facebook'
-      if (/google\./.test(host)) return 'google'
-      return host
+      for (const [re, name] of [[/instagram/, 'instagram'], [/whatsapp|wa\.me/, 'whatsapp'], [/facebook|fb\./, 'facebook']] as const) {
+        if (re.test(host)) { rememberChannel(name); return name }
+      }
+      const source = /google\./.test(host) ? 'google' : host
+      rememberChannel(source)
+      return source
     }
   } catch { /* ignore */ }
   return 'direto'
@@ -66,6 +85,8 @@ export interface AppStats {
   daily: DayStat[]
   totals: { visitantes: number; visitas: number; mapas: number; compartilhamentos: number; contas: number }
   sources: { origem: string; visitas: number }[]
+  /** Approved purchases per channel (present once migration 0004 has been run). */
+  sales?: { origem: string; vendas: number; brl: number; usd: number }[]
 }
 
 export async function fetchStats(days = 30): Promise<AppStats> {
