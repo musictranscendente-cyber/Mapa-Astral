@@ -27,14 +27,15 @@ export function track(kind: EventKind, source?: string) {
   supabase.from('app_events').insert({ kind, visitor: visitorId(), source: source?.slice(0, 60) ?? null }).then(() => {}, () => {})
 }
 
-/** Where this visit came from: a shared image (?ref=…), another site, or typed directly. */
+/** Where this visit came from: a tagged link (?ref=… or ?utm_source=…), another site, or typed directly. */
 function visitSource(): string {
   const url = new URL(window.location.href)
-  const ref = url.searchParams.get('ref')
+  const ref = url.searchParams.get('ref') ?? url.searchParams.get('utm_source')
   if (ref) {
-    url.searchParams.delete('ref')
+    const campaign = url.searchParams.get('utm_campaign')
+    for (const k of ['ref', 'utm_source', 'utm_medium', 'utm_campaign', 'utm_content', 'utm_term']) url.searchParams.delete(k)
     window.history.replaceState(null, '', url.pathname + url.search + url.hash)
-    return ref
+    return (campaign ? `${ref} · ${campaign}` : ref).toLowerCase()
   }
   try {
     const host = document.referrer ? new URL(document.referrer).hostname.replace(/^www\./, '') : ''
