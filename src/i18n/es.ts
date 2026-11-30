@@ -903,4 +903,9 @@ export const ES: Record<string, string> = {
   "Às {time}, a Lua entra em {sign} e o clima muda para {theme}.": "A las {time}, la Luna entra en {sign} y el clima cambia hacia {theme}.",
   "É uma vantagem pequena: considere também conforto, pessoas queridas e praticidade.": "Es una ventaja pequeña: considera también la comodidad, los seres queridos y lo práctico.",
   "Última atualização: {date}": "Última actualización: {date}",
+  "As compras não estão disponíveis no app.": "Las compras no están disponibles en la app.",
+  "Este conteúdo faz parte dos planos e análises completas. As compras não estão disponíveis no app.": "Este contenido forma parte de los planes y análisis completos. Las compras no están disponibles en la app.",
+  "Planos e análises completas": "Planes y análisis completos",
+  "As compras não estão disponíveis no app. Tudo o que é grátis continua liberado: mapa astral, céu do dia, horóscopo, calendário e muito mais.": "Las compras no están disponibles en la app. Todo lo gratuito sigue disponible: carta astral, cielo del día, horóscopo, calendario y mucho más.",
+  "Seu plano e suas análises continuam valendo normalmente aqui.": "Tu plan y tus análisis siguen funcionando aquí con normalidad.",
 }
