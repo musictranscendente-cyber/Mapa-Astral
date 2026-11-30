@@ -8,6 +8,7 @@ import { PLAN_ANALYSES, PRODUCTS, PROFILE_LIMIT, formatPrice, priceOf, type Curr
 import { rememberReturn } from '../lib/auth'
 import type { Route } from '../App'
 import { locale, t } from '../i18n'
+import { IN_PLAY_APP } from '../lib/platform'
 
 interface Props {
   natal: Chart | null
@@ -129,6 +130,13 @@ export function PlansPage({ natal, go }: Props) {
         </section>
       )}
 
+      {IN_PLAY_APP ? (
+        <section className="glass pad">
+          <h2>{t('Planos e análises completas')}</h2>
+          <p className="muted">{t('As compras não estão disponíveis no app. Tudo o que é grátis continua liberado: mapa astral, céu do dia, horóscopo, calendário e muito mais.')}</p>
+          {access.plan && <p className="muted small">{t('Seu plano e suas análises continuam valendo normalmente aqui.')}</p>}
+        </section>
+      ) : (<>
       <section className="plan-cards">
         <PlanCard
           title="✦ Estrela" tagline={t('Para acompanhar o seu céu no dia a dia')}
@@ -180,6 +188,7 @@ export function PlansPage({ natal, go }: Props) {
           </div>
         )}
       </section>
+      </>)}
 
       {error && <p className="error center">{error}</p>}
     </div>

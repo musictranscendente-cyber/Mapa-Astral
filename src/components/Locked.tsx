@@ -5,6 +5,7 @@ import { useAccess, type Offer } from '../billing/context'
 import { rememberReturn } from '../lib/auth'
 import type { Route } from '../App'
 import { t } from '../i18n'
+import { IN_PLAY_APP } from '../lib/platform'
 
 interface Props {
   /** What the person gets by unlocking (one line). */
@@ -48,6 +49,8 @@ export function Locked({ title, text, offer, go }: Props) {
           <button className="cta" onClick={() => { rememberReturn(); go(access.simulated ? 'ajustes' : 'conta') }}><span>{t('Entrar grátis para ver')}</span></button>
           <p className="muted small">{t('Com Google ou e-mail, sem senha.')}</p>
         </div>
+      ) : IN_PLAY_APP ? (
+        <p className="muted small">{t('Este conteúdo faz parte dos planos e análises completas. As compras não estão disponíveis no app.')}</p>
       ) : (
         <div className="locked-actions">
           {offer && (
