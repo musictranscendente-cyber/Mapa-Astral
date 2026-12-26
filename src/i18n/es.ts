@@ -715,7 +715,7 @@ export const ES: Record<string, string> = {
   "Trânsitos dos próximos 3 meses, meses-chave e análise completa do período.": "Tránsitos de los próximos 3 meses, meses clave y análisis completo del período.",
   "Trânsitos dos próximos 30 dias, dia a dia, e análise completa do período.": "Tránsitos de los próximos 30 días, día a día, y análisis completo del período.",
   "Trânsitos sobre o seu mapa": "Tránsitos sobre tu carta",
-  "Tudo do plano Estrela": "Todo lo del plan Estrela",
+  "Tudo do plano Estrela": "Todo lo del plan Estrella",
   "Técnicas de previsão": "Técnicas de predicción",
   "Uma análise escrita sob medida, que integra todos os fatores calculados num texto único e profundo.": "Un análisis escrito a medida, que integra todos los factores calculados en un texto único y profundo.",
   "Uma combinação de grande afinidade: os contatos harmônicos predominam e a relação tende a fluir com naturalidade. Os desafios existem, mas encontram terreno fértil para serem superados.": "Una combinación de gran afinidad: predominan los contactos armónicos y la relación tiende a fluir con naturalidad. Los desafíos existen, pero encuentran terreno fértil para superarse.",

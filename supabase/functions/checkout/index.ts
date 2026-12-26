@@ -10,14 +10,14 @@ const PRODUCT_NAMES: Record<'en' | 'es', Record<ProductKey, string>> = {
     natal: 'Full Birth Chart analysis', sinastria: 'Full synastry', revolucao: 'Solar Return of the year',
     previsao30: '30-day Forecast', previsao90: '3-month Forecast', previsao12: '12-month Forecast',
     retorno_lunar: 'Lunar Return · 12 months', progressoes: 'Full Progressions', astrocarto: 'Full Astrocartography',
-    pacote: 'Birthday Bundle', estrela_mensal: 'Estrela plan · 1 month', estrela_anual: 'Estrela plan · 1 year',
+    pacote: 'Birthday Bundle', estrela_mensal: 'Star plan · 1 month', estrela_anual: 'Star plan · 1 year',
     cosmos_mensal: 'Cosmos plan · 1 month', cosmos_anual: 'Cosmos plan · 1 year',
   },
   es: {
     natal: 'Análisis completo de la Carta Natal', sinastria: 'Sinastría completa', revolucao: 'Revolución Solar del año',
     previsao30: 'Previsión de 30 días', previsao90: 'Previsión de 3 meses', previsao12: 'Previsión de 12 meses',
     retorno_lunar: 'Retorno Lunar · 12 meses', progressoes: 'Progresiones completas', astrocarto: 'Astrocartografía completa',
-    pacote: 'Paquete Cumpleaños', estrela_mensal: 'Plan Estrela · 1 mes', estrela_anual: 'Plan Estrela · 1 año',
+    pacote: 'Paquete Cumpleaños', estrela_mensal: 'Plan Estrella · 1 mes', estrela_anual: 'Plan Estrella · 1 año',
     cosmos_mensal: 'Plan Cosmos · 1 mes', cosmos_anual: 'Plan Cosmos · 1 año',
   },
 }

@@ -240,12 +240,12 @@ function Main({ auth }: { auth: AuthState }) {
           {access.enabled && (
             <button
               className={`icon-btn plans-btn ${access.plan ? `plan-${access.plan}` : ''} ${route === 'planos' ? 'on' : ''}`}
-              title={access.plan ? t('Seu plano: {plan}', { plan: access.plan === 'cosmos' ? 'Cosmos' : 'Estrela' }) : t('Planos')}
-              aria-label={access.plan ? t('Seu plano: {plan}', { plan: access.plan === 'cosmos' ? 'Cosmos' : 'Estrela' }) : t('Planos')}
+              title={access.plan ? t('Seu plano: {plan}', { plan: access.plan === 'cosmos' ? 'Cosmos' : t('Estrela') }) : t('Planos')}
+              aria-label={access.plan ? t('Seu plano: {plan}', { plan: access.plan === 'cosmos' ? 'Cosmos' : t('Estrela') }) : t('Planos')}
               onClick={() => go('planos')}
             >
               {access.plan === 'cosmos' ? '✺' : access.plan === 'estrela' ? '★' : '💎'}
-              {access.plan && <small className="plan-tag">{access.plan === 'cosmos' ? 'Cosmos' : 'Estrela'}</small>}
+              {access.plan && <small className="plan-tag">{access.plan === 'cosmos' ? 'Cosmos' : t('Estrela')}</small>}
             </button>
           )}
           <button className={`icon-btn account-btn ${route === 'conta' ? 'on' : ''}`} title={auth.user ? t('Minha conta') : t('Entrar')} aria-label={t('Conta')} onClick={() => go('conta')}>
@@ -262,7 +262,7 @@ function Main({ auth }: { auth: AuthState }) {
       {menuOpen && <MainMenu route={route} showPlans={access.enabled} onGo={(r) => { setMenuOpen(false); go(r) }} onClose={() => setMenuOpen(false)} />}
       {access.simulated && (
         <button className="sim-pill" onClick={() => go('ajustes')} title="Abrir o simulador em Ajustes">
-          🧪 {t('Simulação')} · {access.loggedIn ? (access.plan === 'cosmos' ? 'Cosmos' : access.plan === 'estrela' ? 'Estrela' : t('Grátis')) : t('Sem login')} · {formatBRL(getSim().balance)}
+          🧪 {t('Simulação')} · {access.loggedIn ? (access.plan === 'cosmos' ? 'Cosmos' : access.plan === 'estrela' ? t('Estrela') : t('Grátis')) : t('Sem login')} · {formatBRL(getSim().balance)}
         </button>
       )}
       <main key={route} className="page">
