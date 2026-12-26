@@ -18,7 +18,7 @@ jobs:
     env:
       SUPABASE_ACCESS_TOKEN: ${{ secrets.SUPABASE_ACCESS_TOKEN }}
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@v5
       - name: Check configuration
         id: cfg
         env:
@@ -51,11 +51,11 @@ jobs:
             if [ -n "${!name}" ]; then args+=("$name=${!name}"); fi
           done
           if [ ${#args[@]} -gt 0 ]; then
-            supabase secrets set --project-ref "${{ steps.cfg.outputs.ref }}" "${args[@]}"
+            supabase secrets set --yes --project-ref "${{ steps.cfg.outputs.ref }}" "${args[@]}"
           fi
       - name: Deploy functions
         if: steps.cfg.outputs.skip != 'true'
         run: |
           for fn in analysis checkout mp-webhook stripe-webhook redeem; do
-            supabase functions deploy "$fn" --project-ref "${{ steps.cfg.outputs.ref }}" --no-verify-jwt --use-api
+            supabase functions deploy "$fn" --yes --project-ref "${{ steps.cfg.outputs.ref }}" --no-verify-jwt --use-api
           done
