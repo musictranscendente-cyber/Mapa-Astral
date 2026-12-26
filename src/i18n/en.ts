@@ -908,4 +908,10 @@ export const EN: Record<string, string> = {
   "Planos e análises completas": "Plans and full analyses",
   "As compras não estão disponíveis no app. Tudo o que é grátis continua liberado: mapa astral, céu do dia, horóscopo, calendário e muito mais.": "Purchases aren't available in the app. Everything free stays unlocked: birth chart, today's sky, horoscope, calendar and much more.",
   "Seu plano e suas análises continuam valendo normalmente aqui.": "Your plan and analyses keep working here as usual.",
+  "Compra cancelada.": "Purchase canceled.",
+  "Não foi possível confirmar a compra agora. Se foi cobrada, ela é liberada automaticamente ao abrir o app de novo.": "We couldn't confirm the purchase right now. If you were charged, it is unlocked automatically the next time you open the app.",
+  "Pagamento em processamento. Assim que for confirmado, o acesso é liberado automaticamente.": "Payment processing. As soon as it's confirmed, access is unlocked automatically.",
+  "Pagamento único pelo Google Play": "One-time payment via Google Play",
+  "Compra concluída: {item}. O acesso já está liberado.": "Purchase complete: {item}. Access is unlocked.",
+  "Pagamento pelo Google Play.": "Payment via Google Play.",
 }

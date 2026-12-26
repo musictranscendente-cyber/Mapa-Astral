@@ -6,6 +6,7 @@ import { rememberReturn } from '../lib/auth'
 import type { Route } from '../App'
 import { t } from '../i18n'
 import { IN_PLAY_APP } from '../lib/platform'
+import { PLAY_BILLING_READY, usePlayPrices } from '../billing/play'
 
 interface Props {
   /** What the person gets by unlocking (one line). */
@@ -20,7 +21,8 @@ interface Props {
 export function Locked({ title, text, offer, go }: Props) {
   const access = useAccess()
   const currency = useCurrency()
-  const price = (k: Parameters<typeof priceOf>[0]) => formatPrice(priceOf(k, currency), currency)
+  const playPrices = usePlayPrices()
+  const price = (k: Parameters<typeof priceOf>[0]) => playPrices?.get(k) ?? formatPrice(priceOf(k, currency), currency)
   const [busy, setBusy] = useState(false)
   const [error, setError] = useState('')
   if (!access.enabled) return null
@@ -32,7 +34,7 @@ export function Locked({ title, text, offer, go }: Props) {
     setError('')
     try {
       await access.buy(offer)
-      if (access.simulated) setBusy(false)
+      if (access.simulated || IN_PLAY_APP) setBusy(false)
     } catch (e) {
       setError(e instanceof Error ? e.message : String(e))
       setBusy(false)
@@ -49,7 +51,7 @@ export function Locked({ title, text, offer, go }: Props) {
           <button className="cta" onClick={() => { rememberReturn(); go(access.simulated ? 'ajustes' : 'conta') }}><span>{t('Entrar grátis para ver')}</span></button>
           <p className="muted small">{t('Com Google ou e-mail, sem senha.')}</p>
         </div>
-      ) : IN_PLAY_APP ? (
+      ) : IN_PLAY_APP && !PLAY_BILLING_READY ? (
         <p className="muted small">{t('Este conteúdo faz parte dos planos e análises completas. As compras não estão disponíveis no app.')}</p>
       ) : (
         <div className="locked-actions">
@@ -59,7 +61,7 @@ export function Locked({ title, text, offer, go }: Props) {
             </button>
           )}
           <button className="ghost" onClick={() => go('planos')}>{t(offer ? 'Ou tudo liberado num plano · a partir de {price}/mês' : 'Ver planos · a partir de {price}/mês', { price: price('estrela_mensal') })}</button>
-          {offer && <p className="muted small">{access.simulated ? `🧪 ${t('Simulação')} · ` : ''}{t(currency === 'USD' ? 'Pagamento único com cartão' : 'Pagamento único por Pix ou cartão')} · {t(PRODUCTS[offer.product].name)}{offer.label ? ` · ${offer.label}` : ''}</p>}
+          {offer && <p className="muted small">{access.simulated ? `🧪 ${t('Simulação')} · ` : ''}{t(IN_PLAY_APP ? 'Pagamento único pelo Google Play' : currency === 'USD' ? 'Pagamento único com cartão' : 'Pagamento único por Pix ou cartão')} · {t(PRODUCTS[offer.product].name)}{offer.label ? ` · ${offer.label}` : ''}</p>}
         </div>
       )}
       {error && <p className="error">{error}</p>}

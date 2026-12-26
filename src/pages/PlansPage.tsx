@@ -9,6 +9,7 @@ import { rememberReturn } from '../lib/auth'
 import type { Route } from '../App'
 import { locale, t } from '../i18n'
 import { IN_PLAY_APP } from '../lib/platform'
+import { PLAY_BILLING_READY, usePlayPrices } from '../billing/play'
 
 interface Props {
   natal: Chart | null
@@ -43,7 +44,8 @@ export function PlansPage({ natal, go }: Props) {
   const currency = useCurrency()
   // The simulator always uses the fictitious balance in reais.
   const cur: Currency = access.simulated ? 'BRL' : currency
-  const price = (k: ProductKey) => formatPrice(priceOf(k, cur), cur)
+  const playPrices = usePlayPrices()
+  const price = (k: ProductKey) => playPrices?.get(k) ?? formatPrice(priceOf(k, cur), cur)
   const [busy, setBusy] = useState<string>('')
   const [error, setError] = useState('')
   const [done, setDone] = useState('')
@@ -70,7 +72,7 @@ export function PlansPage({ natal, go }: Props) {
     try {
       await access.buy(offer)
       // Real purchases leave for Mercado Pago; simulated ones finish here.
-      if (access.simulated) { setDone(t(PRODUCTS[k].name)); setBusy('') }
+      if (access.simulated || IN_PLAY_APP) { setDone(t(PRODUCTS[k].name)); setBusy('') }
     } catch (e) {
       setError(e instanceof Error ? e.message : String(e))
       setBusy('')
@@ -114,7 +116,7 @@ export function PlansPage({ natal, go }: Props) {
       </header>
 
       {access.simulated && <p className="glass pad notice sim">🧪 {t('Simulação ligada: as compras usam o saldo fictício de Ajustes e nada é cobrado.')}</p>}
-      {done && <p className="glass pad notice good">✓ {t('Compra simulada concluída: {item}. O acesso já está liberado.', { item: done })}</p>}
+      {done && <p className="glass pad notice good">✓ {t(access.simulated ? 'Compra simulada concluída: {item}. O acesso já está liberado.' : 'Compra concluída: {item}. O acesso já está liberado.', { item: done })}</p>}
       {status === 'approved' && <p className="glass pad notice good">✓ {t('Pagamento aprovado! Seu acesso é liberado em instantes.')}</p>}
       {(status === 'pending' || status === 'in_process') && <p className="glass pad notice">⏳ {t('Pagamento em processamento. Assim que for confirmado (no Pix, em segundos), o acesso é liberado automaticamente.')}</p>}
       {status === 'rejected' && <p className="glass pad notice bad">{t('O pagamento não foi aprovado. Você pode tentar de novo com outra forma de pagamento.')}</p>}
@@ -130,7 +132,7 @@ export function PlansPage({ natal, go }: Props) {
         </section>
       )}
 
-      {IN_PLAY_APP ? (
+      {IN_PLAY_APP && !PLAY_BILLING_READY ? (
         <section className="glass pad">
           <h2>{t('Planos e análises completas')}</h2>
           <p className="muted">{t('As compras não estão disponíveis no app. Tudo o que é grátis continua liberado: mapa astral, céu do dia, horóscopo, calendário e muito mais.')}</p>
@@ -150,7 +152,7 @@ export function PlansPage({ natal, go }: Props) {
         />
       </section>
       <p className="muted small center">
-        {t(cur === 'USD' ? 'Pagamento com cartão pelo Stripe, em dólares.' : 'Pagamento por Pix ou cartão pelo Mercado Pago.')}{' '}
+        {t(IN_PLAY_APP ? 'Pagamento pelo Google Play.' : cur === 'USD' ? 'Pagamento com cartão pelo Stripe, em dólares.' : 'Pagamento por Pix ou cartão pelo Mercado Pago.')}{' '}
         {t('Sem renovação automática: você escolhe se quer continuar. Trocar de plano começa um novo período a partir do dia da compra.')}{' '}
         <a href="#/termos">{t('Termos de Uso')}</a>
       </p>
