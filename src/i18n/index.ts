@@ -18,13 +18,21 @@ const STORAGE_KEY = 'cosmic-sky:lang'
 const LOCALES: Record<Lang, string> = { pt: 'pt-BR', en: 'en-US', es: 'es-ES' }
 const isLang = (v: unknown): v is Lang => v === 'pt' || v === 'en' || v === 'es'
 
-/** Opened from the Android app (Trusted Web Activity) rather than a browser. */
-const inAndroidApp = () => typeof document !== 'undefined' && document.referrer.startsWith('android-app://')
+const BRAZIL_ZONES = /^America\/(Sao_Paulo|Rio_Branco|Manaus|Cuiaba|Campo_Grande|Belem|Fortaleza|Recife|Maceio|Bahia|Araguaina|Santarem|Porto_Velho|Boa_Vista|Eirunepe|Noronha)$/
+
+/** Device clock set to a Brazilian time zone (falls back to a pt-BR browser). */
+export function inBrazil(): boolean {
+  try {
+    const zone = Intl.DateTimeFormat().resolvedOptions().timeZone ?? ''
+    if (zone) return BRAZIL_ZONES.test(zone)
+  } catch { /* old browser */ }
+  return typeof navigator !== 'undefined' && navigator.language?.toLowerCase() === 'pt-br'
+}
 
 /**
- * The site leads in English: a link with ?lang= (remembered for next time) or an earlier choice
- * wins; otherwise Spanish browsers get Spanish and everyone else English. The Android app keeps
- * following the phone's language.
+ * A link with ?lang= (remembered for next time) or an earlier choice wins. Otherwise the browser
+ * language decides (Portuguese or Spanish), and a device set to a Brazilian time zone gets
+ * Portuguese; everyone else gets English.
  */
 function detect(): Lang {
   // Tests are written against the source language.
@@ -42,8 +50,9 @@ function detect(): Lang {
     if (isLang(saved)) return saved
   } catch { /* ignore */ }
   const preferred = (navigator.languages ?? [navigator.language]).map((l) => l.slice(0, 2).toLowerCase())
-  if (inAndroidApp() && preferred[0] === 'pt') return 'pt'
+  if (preferred[0] === 'pt') return 'pt'
   if (preferred[0] === 'es') return 'es'
+  if (inBrazil()) return 'pt'
   return 'en'
 }
 

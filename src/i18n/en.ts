@@ -715,7 +715,7 @@ export const EN: Record<string, string> = {
   "Trânsitos dos próximos 3 meses, meses-chave e análise completa do período.": "Transits for the next 3 months, key months and a full analysis of the period.",
   "Trânsitos dos próximos 30 dias, dia a dia, e análise completa do período.": "Transits for the next 30 days, day by day, and a full analysis of the period.",
   "Trânsitos sobre o seu mapa": "Transits over your chart",
-  "Tudo do plano Estrela": "Everything in the Estrela plan",
+  "Tudo do plano Estrela": "Everything in the Star plan",
   "Técnicas de previsão": "Forecasting techniques",
   "Uma análise escrita sob medida, que integra todos os fatores calculados num texto único e profundo.": "A tailor-made analysis that brings every calculated factor together into one deep, personal text.",
   "Uma combinação de grande afinidade: os contatos harmônicos predominam e a relação tende a fluir com naturalidade. Os desafios existem, mas encontram terreno fértil para serem superados.": "A match with great affinity: harmonious contacts dominate and the relationship tends to flow naturally. Challenges exist, but they find fertile ground to be overcome.",

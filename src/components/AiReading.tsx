@@ -204,7 +204,7 @@ function costText(a: Allowance, plan: PlanKey | null): string {
     return t(a.left === 1 ? 'Incluída na sua compra desta análise: nenhum valor será cobrado. Depois desta, você ainda poderá gerar 1 nova versão.' : 'Incluída na sua compra desta análise: nenhum valor será cobrado. Depois desta, você ainda poderá gerar {n} novas versões.', { n: a.left })
   }
   if (a.source === 'plan') {
-    const name = plan === 'cosmos' ? 'Cosmos' : 'Estrela'
+    const name = plan === 'cosmos' ? 'Cosmos' : t('Estrela')
     return t(a.left === 1 ? 'Vai usar 1 análise do seu plano {plan} (sem cobrança extra). Depois desta, resta 1 neste mês.' : 'Vai usar 1 análise do seu plano {plan} (sem cobrança extra). Depois desta, restam {n} neste mês.', { plan: name, n: a.left ?? 0 })
   }
   if (a.source === 'welcome') return t('Vai usar sua análise de presente de boas-vindas (grátis). Depois dela, novas análises são liberadas por compra avulsa ou plano.')

@@ -122,7 +122,7 @@ export function PlansPage({ natal, go }: Props) {
       {access.plan && (
         <section className="glass pad current-plan">
           <p className="eyebrow">{t('Seu plano')}</p>
-          <h2>{access.plan === 'cosmos' ? '🌌 Cosmos' : '✦ Estrela'}</h2>
+          <h2>{access.plan === 'cosmos' ? '🌌 Cosmos' : `✦ ${t('Estrela')}`}</h2>
           <p className="muted">
             {t('Ativo até {date} · {left} de {total} análises disponíveis neste mês.', { date: until, left: Math.max(0, PLAN_ANALYSES[access.plan] - access.data.planUsedThisMonth), total: PLAN_ANALYSES[access.plan] })}{' '}
             {t('Para continuar depois dessa data, renove abaixo: o tempo é somado ao que falta.')}
@@ -139,7 +139,7 @@ export function PlansPage({ natal, go }: Props) {
       ) : (<>
       <section className="plan-cards">
         <PlanCard
-          title="✦ Estrela" tagline={t('Para acompanhar o seu céu no dia a dia')}
+          title={`✦ ${t('Estrela')}`} tagline={t('Para acompanhar o seu céu no dia a dia')}
           monthly="estrela_mensal" yearly="estrela_anual" features={planFeatures().estrela} price={price}
           current={access.plan === 'estrela'} busy={busy} onBuy={buy}
         />
