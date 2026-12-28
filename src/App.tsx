@@ -32,6 +32,7 @@ import type { BirthData } from './astro/chart'
 import { track, trackVisit } from './lib/analytics'
 import { armInAppTimer, registerServiceWorker, scheduleMessages } from './lib/notifications'
 import { t } from './i18n'
+import { STAGING } from './lib/platform'
 import { LangPicker } from './components/LangPicker'
 
 export type Route = 'inicio' | 'mapa' | 'ceu' | 'previsoes' | 'sinastria' | 'revolucao' | 'perfis' | 'ajustes' | 'conta' | 'planos' | 'horoscopo' | 'termos' | 'privacidade' | 'lunacoes' | 'retorno-lunar' | 'progressoes' | 'astrocartografia' | 'calendario' | 'sintonia'
@@ -260,6 +261,7 @@ function Main({ auth }: { auth: AuthState }) {
         </div>
       </header>
       {menuOpen && <MainMenu route={route} showPlans={access.enabled} onGo={(r) => { setMenuOpen(false); go(r) }} onClose={() => setMenuOpen(false)} />}
+      {STAGING && <div className="staging-tag">VERSÃO DE TESTE</div>}
       {access.simulated && (
         <button className="sim-pill" onClick={() => go('ajustes')} title="Abrir o simulador em Ajustes">
           🧪 {t('Simulação')} · {access.loggedIn ? (access.plan === 'cosmos' ? 'Cosmos' : access.plan === 'estrela' ? t('Estrela') : t('Grátis')) : t('Sem login')} · {formatBRL(getSim().balance)}

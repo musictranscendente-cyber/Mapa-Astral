@@ -19,3 +19,6 @@ function detect(): boolean {
 }
 
 export const IN_PLAY_APP = detect()
+
+/** Test copy of the site (Cloudflare preview of a branch): not counted in the stats, marked on screen. */
+export const STAGING = typeof window !== 'undefined' && (window.location.hostname.endsWith('.workers.dev') || window.location.hostname.startsWith('teste.'))

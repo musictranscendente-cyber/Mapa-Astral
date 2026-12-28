@@ -1,4 +1,5 @@
 import { supabase } from './supabase'
+import { STAGING } from './platform'
 
 /**
  * Anonymous usage counting: a random id per device (no personal data), one "visita" per
@@ -39,7 +40,7 @@ function visitorId(): string {
 }
 
 export function track(kind: EventKind, source?: string) {
-  if (!supabase) return
+  if (!supabase || STAGING) return
   supabase.from('app_events').insert({ kind, visitor: visitorId(), source: source?.slice(0, 60) ?? null }).then(() => {}, () => {})
 }
 
