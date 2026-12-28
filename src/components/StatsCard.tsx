@@ -166,7 +166,9 @@ function StatsBody({ stats, days }: { stats: AppStats; days: number }) {
 }
 
 const SOURCE_LABEL: Record<string, string> = {
-  direto: 'Acesso direto / app instalado',
+  direto: 'Acesso direto (endereço digitado ou favorito)',
+  'app-play': 'App da Play 📱',
+  'com.cosmicsky.astrology': 'App da Play 📱',
   compartilhar: 'Imagem ou link compartilhado ✦',
   horoscopo: 'Horóscopo compartilhado ☀',
   sintonia: 'Teste de sintonia compartilhado ♥',

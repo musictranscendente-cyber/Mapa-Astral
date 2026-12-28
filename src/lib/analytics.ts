@@ -43,6 +43,8 @@ export function track(kind: EventKind, source?: string) {
   supabase.from('app_events').insert({ kind, visitor: visitorId(), source: source?.slice(0, 60) ?? null }).then(() => {}, () => {})
 }
 
+const NOT_CHANNELS = /(^|\.)(stripe\.com|mercadopago\.com(\.br)?|mercadolivre\.com(\.br)?|mercadolibre\.com|accounts\.google\.com|supabase\.co|cosmicsky\.app|github\.io)$/
+
 /** Where this visit came from: a tagged link (?ref=… or ?utm_source=…), another site, or typed directly. */
 function visitSource(): string {
   const url = new URL(window.location.href)
@@ -56,7 +58,11 @@ function visitSource(): string {
     return source
   }
   try {
+    // Opened from the Google Play app.
+    if (document.referrer.startsWith('android-app://')) return 'app-play'
     const host = document.referrer ? new URL(document.referrer).hostname.replace(/^www\./, '') : ''
+    // Coming back from payment or login is not a new channel (and must not replace the real one).
+    if (host && NOT_CHANNELS.test(host)) return 'direto'
     if (host && host !== window.location.hostname) {
       for (const [re, name] of [[/instagram/, 'instagram'], [/whatsapp|wa\.me/, 'whatsapp'], [/facebook|fb\./, 'facebook']] as const) {
         if (re.test(host)) { rememberChannel(name); return name }
