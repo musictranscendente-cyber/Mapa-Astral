@@ -83,9 +83,9 @@ async function main() {
     const put = await api(auth, 'PATCH', `/onetimeproducts/${p.key}?${q}`, product)
     if (!put.ok) { failed++; console.log(`✗ ${p.key}: ${put.status} ${put.text.slice(0, 800)}`); continue }
 
-    const act = await api(auth, 'POST', `/onetimeproducts/${p.key}/purchaseOptions:batchUpdateStates`, {
-      requests: [{ activatePurchaseOptionRequest: { packageName: PACKAGE, productId: p.key, purchaseOptionId: 'compra' } }],
-    })
+    const activation = { requests: [{ activatePurchaseOptionRequest: { packageName: PACKAGE, productId: p.key, purchaseOptionId: 'compra' } }] }
+    let act = await api(auth, 'POST', `/oneTimeProducts/${p.key}/purchaseOptions:batchUpdateStates`, activation)
+    if (act.status === 404) act = await api(auth, 'POST', `/onetimeproducts/${p.key}/purchaseOptions:batchUpdateStates`, activation)
     if (!act.ok && !/already active|ACTIVE/i.test(act.text)) { failed++; console.log(`✗ ${p.key} (ativar): ${act.status} ${act.text.slice(0, 600)}`); continue }
     console.log(`✓ ${p.key} — ${p.name} — R$ ${p.price.toFixed(2)} / US$ ${p.priceUSD} (${configs.length} países, tabela ${REGIONS_VERSION})`)
   }
