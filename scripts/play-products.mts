@@ -27,48 +27,65 @@ async function token(): Promise<string> {
   return data.access_token
 }
 
-const micros = (v: number) => String(Math.round(v * 1_000_000))
 const cut = (s: string, n: number) => (s.length <= n ? s : `${s.slice(0, n - 1)}…`)
+interface Money { currencyCode: string; units?: string; nanos?: number }
+const money = (v: number, currencyCode: string): Money => ({ currencyCode, units: String(Math.trunc(v)), nanos: Math.round((v - Math.trunc(v)) * 100) * 10_000_000 })
+const REGIONS_VERSION = process.env.PLAY_REGIONS_VERSION ?? '2022/02'
+
+async function api(auth: string, method: string, path: string, body?: unknown): Promise<{ ok: boolean; status: number; data: any; text: string }> {
+  const res = await fetch(`${BASE}${path}`, {
+    method,
+    headers: { authorization: `Bearer ${auth}`, 'content-type': 'application/json' },
+    body: body === undefined ? undefined : JSON.stringify(body),
+  })
+  const text = await res.text()
+  let data: any = null
+  try { data = JSON.parse(text) } catch { /* not json */ }
+  return { ok: res.ok, status: res.status, data, text }
+}
 
 async function main() {
   const auth = await token()
-  let defaultLanguage = process.env.PLAY_DEFAULT_LANGUAGE ?? 'pt-BR'
   let failed = 0
   for (const p of Object.values(PRODUCTS)) {
-    const extra = p.plan ? ' Sem renovação automática.' : ''
-    const extraEn = p.plan ? ' No automatic renewal.' : ''
-    const extraEs = p.plan ? ' Sin renovación automática.' : ''
-    const listing = (title: string, description: string) => ({ title: cut(title, 55), description: cut(description, 200) })
-    const body = () => ({
+    // Prices: the dollar price converted by Google for every country, with Brazil in reais as on the site.
+    const conv = await api(auth, 'POST', '/pricing:convertRegionPrices', { price: money(p.priceUSD, 'USD') })
+    if (!conv.ok) { failed++; console.log(`✗ ${p.key}: conversão de preços ${conv.status} ${conv.text.slice(0, 400)}`); continue }
+    const regional = Object.values(conv.data.convertedRegionPrices ?? {}) as { regionCode: string; price: Money }[]
+    const configs = regional.map((r) => ({
+      regionCode: r.regionCode,
+      availability: 'AVAILABLE',
+      price: r.regionCode === 'BR' ? money(p.price, 'BRL') : r.regionCode === 'US' ? money(p.priceUSD, 'USD') : r.price,
+    }))
+    const other = conv.data.convertedOtherRegionsPrice ?? {}
+
+    const extra = p.plan ? [' Sem renovação automática.', ' No automatic renewal.', ' Sin renovación automática.'] : ['', '', '']
+    const listing = (languageCode: string, title: string, description: string) => ({ languageCode, title: cut(title, 55), description: cut(description, 200) })
+    const product = {
       packageName: PACKAGE,
-      sku: p.key,
-      status: 'active',
-      purchaseType: 'managedUser',
-      defaultLanguage,
-      defaultPrice: { priceMicros: micros(p.price), currency: 'BRL' },
-      prices: { BR: { priceMicros: micros(p.price), currency: 'BRL' }, US: { priceMicros: micros(p.priceUSD), currency: 'USD' } },
-      listings: {
-        'pt-BR': listing(p.name, p.description + extra),
-        'en-US': listing(EN[p.name] ?? p.name, (EN[p.description] ?? p.description) + extraEn),
-        'es-419': listing(ES[p.name] ?? p.name, (ES[p.description] ?? p.description) + extraEs),
-      },
-    })
-    const put = () => fetch(`${BASE}/inappproducts/${p.key}?allowMissing=true&autoConvertMissingPrices=true`, {
-      method: 'PUT',
-      headers: { authorization: `Bearer ${auth}`, 'content-type': 'application/json' },
-      body: JSON.stringify(body()),
-    })
-    let res = await put()
-    let text = await res.text()
-    // The app's default language in Play decides which listing is required first.
-    const lang = /default language[^.]*?([a-z]{2}(-[A-Z0-9]{2,3})?)/i.exec(text)
-    if (!res.ok && lang && lang[1] !== defaultLanguage) {
-      defaultLanguage = lang[1]
-      res = await put()
-      text = await res.text()
+      productId: p.key,
+      listings: [
+        listing('pt-BR', p.name, p.description + extra[0]),
+        listing('en-US', EN[p.name] ?? p.name, (EN[p.description] ?? p.description) + extra[1]),
+        listing('es-419', ES[p.name] ?? p.name, (ES[p.description] ?? p.description) + extra[2]),
+      ],
+      purchaseOptions: [{
+        purchaseOptionId: 'compra',
+        buyOption: { legacyCompatible: true, multiQuantityEnabled: false },
+        regionalPricingAndAvailabilityConfigs: configs,
+        newRegionsConfig: { usdPrice: other.usdPrice ?? money(p.priceUSD, 'USD'), eurPrice: other.eurPrice, availability: 'AVAILABLE' },
+      }],
+      regionsVersion: { version: REGIONS_VERSION },
     }
-    if (res.ok) console.log(`✓ ${p.key} — ${p.name} — R$ ${p.price.toFixed(2)} / US$ ${p.priceUSD}`)
-    else { failed++; console.log(`✗ ${p.key}: ${res.status} ${text.slice(0, 600)}`) }
+    const q = `allowMissing=true&updateMask=listings,purchaseOptions&regionsVersion.version=${encodeURIComponent(REGIONS_VERSION)}`
+    const put = await api(auth, 'PATCH', `/onetimeproducts/${p.key}?${q}`, product)
+    if (!put.ok) { failed++; console.log(`✗ ${p.key}: ${put.status} ${put.text.slice(0, 800)}`); continue }
+
+    const act = await api(auth, 'POST', `/onetimeproducts/${p.key}/purchaseOptions:batchUpdateStates`, {
+      requests: [{ activatePurchaseOptionRequest: { packageName: PACKAGE, productId: p.key, purchaseOptionId: 'compra' } }],
+    })
+    if (!act.ok && !/already active|ACTIVE/i.test(act.text)) { failed++; console.log(`✗ ${p.key} (ativar): ${act.status} ${act.text.slice(0, 600)}`); continue }
+    console.log(`✓ ${p.key} — ${p.name} — R$ ${p.price.toFixed(2)} / US$ ${p.priceUSD} (${configs.length} países)`)
   }
   if (failed) { console.log(`\n${failed} produto(s) com erro.`); process.exit(1) }
   console.log('\nTodos os produtos estão criados e ativos.')
