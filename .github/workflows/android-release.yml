@@ -57,6 +57,10 @@ jobs:
           BUBBLEWRAP_KEY_PASSWORD: ${{ secrets.ANDROID_KEY_PASSWORD }}
         run: |
           yes | bubblewrap update --skipVersionUpgrade
+          # R8 renames androidbrowserhelper classes that the launcher looks up by name (crash on open:
+          # "Component class … does not exist"). Ship without minification.
+          sed -i 's/minifyEnabled true/minifyEnabled false/' app/build.gradle
+          grep -n "minifyEnabled" app/build.gradle
           yes | bubblewrap build --skipPwaValidation
           ls -la *.aab
       - uses: actions/upload-artifact@v4
