@@ -30,7 +30,7 @@ async function token(): Promise<string> {
 const cut = (s: string, n: number) => (s.length <= n ? s : `${s.slice(0, n - 1)}…`)
 interface Money { currencyCode: string; units?: string; nanos?: number }
 const money = (v: number, currencyCode: string): Money => ({ currencyCode, units: String(Math.trunc(v)), nanos: Math.round((v - Math.trunc(v)) * 100) * 10_000_000 })
-const REGIONS_VERSION = process.env.PLAY_REGIONS_VERSION ?? '2022/02'
+const FALLBACK_REGIONS_VERSION = process.env.PLAY_REGIONS_VERSION ?? '2022/02'
 
 async function api(auth: string, method: string, path: string, body?: unknown): Promise<{ ok: boolean; status: number; data: any; text: string }> {
   const res = await fetch(`${BASE}${path}`, {
@@ -58,6 +58,8 @@ async function main() {
       price: r.regionCode === 'BR' ? money(p.price, 'BRL') : r.regionCode === 'US' ? money(p.priceUSD, 'USD') : r.price,
     }))
     const other = conv.data.convertedOtherRegionsPrice ?? {}
+    // Use the same country table Google used for the conversion (currencies change, e.g. Bulgaria → euro).
+    const REGIONS_VERSION: string = conv.data.regionVersion?.version ?? FALLBACK_REGIONS_VERSION
 
     const extra = p.plan ? [' Sem renovação automática.', ' No automatic renewal.', ' Sin renovación automática.'] : ['', '', '']
     const listing = (languageCode: string, title: string, description: string) => ({ languageCode, title: cut(title, 55), description: cut(description, 200) })
@@ -85,7 +87,7 @@ async function main() {
       requests: [{ activatePurchaseOptionRequest: { packageName: PACKAGE, productId: p.key, purchaseOptionId: 'compra' } }],
     })
     if (!act.ok && !/already active|ACTIVE/i.test(act.text)) { failed++; console.log(`✗ ${p.key} (ativar): ${act.status} ${act.text.slice(0, 600)}`); continue }
-    console.log(`✓ ${p.key} — ${p.name} — R$ ${p.price.toFixed(2)} / US$ ${p.priceUSD} (${configs.length} países)`)
+    console.log(`✓ ${p.key} — ${p.name} — R$ ${p.price.toFixed(2)} / US$ ${p.priceUSD} (${configs.length} países, tabela ${REGIONS_VERSION})`)
   }
   if (failed) { console.log(`\n${failed} produto(s) com erro.`); process.exit(1) }
   console.log('\nTodos os produtos estão criados e ativos.')
