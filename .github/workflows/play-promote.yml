@@ -1,0 +1,29 @@
+name: Play — publicar versão numa faixa
+
+# Puts an already uploaded version (version code) on a track: internal, alpha (closed test) or production.
+on:
+  workflow_dispatch:
+    inputs:
+      version_code:
+        description: 'Version code já enviado (ex.: 4)'
+        required: true
+      track:
+        description: 'Faixa: internal, alpha ou production'
+        required: true
+        default: 'internal'
+      version_name:
+        description: 'Version name (ex.: 1.0.3)'
+        required: false
+
+jobs:
+  promote:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v5
+      - uses: actions/setup-node@v5
+        with:
+          node-version: 22
+      - name: Publicar
+        env:
+          GOOGLE_PLAY_SERVICE_ACCOUNT: ${{ secrets.GOOGLE_PLAY_SERVICE_ACCOUNT }}
+        run: node --experimental-strip-types scripts/play-promote.mts "${{ inputs.version_code }}" "${{ inputs.track }}" "${{ inputs.version_name }}"
