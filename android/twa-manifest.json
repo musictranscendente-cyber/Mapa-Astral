@@ -26,7 +26,7 @@
   "fallbackType": "customtabs",
   "features": { "playBilling": { "enabled": true } },
   "alphaDependencies": { "enabled": false },
-  "enableSiteSettingsShortcut": false,
+  "enableSiteSettingsShortcut": true,
   "isChromeOSOnly": false,
   "isMetaQuest": false,
   "fullScopeUrl": "https://cosmicsky.app/",
