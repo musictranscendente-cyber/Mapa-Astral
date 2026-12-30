@@ -61,6 +61,10 @@ jobs:
           # "Component class … does not exist"). Ship without minification.
           sed -i 's/minifyEnabled true/minifyEnabled false/' app/build.gradle
           grep -n "minifyEnabled" app/build.gradle
+          # Components the launcher enables or uses at start-up must be in the manifest.
+          for c in LauncherActivity ManageDataLauncherActivity PaymentActivity com.android.vending.BILLING; do
+            grep -q "$c" app/src/main/AndroidManifest.xml && echo "ok: $c" || { echo "::error::Falta $c no AndroidManifest"; exit 1; }
+          done
           yes | bubblewrap build --skipPwaValidation
           ls -la *.aab
       - uses: actions/upload-artifact@v4
