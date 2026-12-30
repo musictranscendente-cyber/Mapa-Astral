@@ -5,6 +5,8 @@ import { attributionSource } from '../lib/analytics'
 import { IN_PLAY_APP } from '../lib/platform'
 import { EMPTY_ACCESS, buildAccess, type AccessData, type AnalysisLogRow, type EntitlementRow, type ProductKey, type PurchaseRow, type Scope } from './rules'
 
+export const LAST_BUY = 'cosmic-sky:ultima-compra'
+
 /** Paid features are on unless the build sets VITE_BILLING=off (see docs/configurar-pagamentos.md). */
 export const BILLING = import.meta.env.VITE_BILLING !== 'off' && authConfigured
 
@@ -58,6 +60,8 @@ export async function startCheckout(product: ProductKey, scope: Scope = {}, labe
     }
     throw new Error(`${t('Não foi possível abrir o pagamento agora. Tente novamente.')}${detail ? ` (${detail})` : ''}`)
   }
+  // Remembered so the return page can offer "Open now" for what was bought.
+  try { sessionStorage.setItem(LAST_BUY, product) } catch { /* storage blocked */ }
   window.location.href = data.url
 }
 

@@ -949,3 +949,4 @@ p { margin: 0 0 0.8em; }
 .promo-form input { flex: 1 1 160px; min-width: 0; text-transform: uppercase; letter-spacing: 0.08em; }
 .promo-form p { flex-basis: 100%; margin: 0; }
 .promo-ok { color: #7be0a6; }
+.notice .cta { margin-top: 0.6rem; }
