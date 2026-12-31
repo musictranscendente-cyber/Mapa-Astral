@@ -11,7 +11,7 @@ import { locale, t } from '../i18n'
 import { IN_PLAY_APP } from '../lib/platform'
 import { PLAY_BILLING_READY, usePlayPrices } from '../billing/play'
 import { LAST_BUY } from '../billing/api'
-import { isProductKey } from '../billing/rules'
+import { grantKeys, isProductKey } from '../billing/rules'
 
 interface Props {
   natal: Chart | null
@@ -88,11 +88,21 @@ export function PlansPage({ natal, go }: Props) {
     try {
       await access.buy(offer)
       // Real purchases leave for Mercado Pago; simulated ones finish here.
-      if (access.simulated || IN_PLAY_APP) { setDone(k); setBusy('') }
+      if (access.simulated || IN_PLAY_APP) {
+        setDone(k); setBusy('')
+        // The confirmation is at the top of the page: bring it into view.
+        window.scrollTo({ top: 0, behavior: 'smooth' })
+      }
     } catch (e) {
       setError(e instanceof Error ? e.message : String(e))
       setBusy('')
     }
+  }
+
+  /** Already unlocked for this chart (bought before, or included in the plan). */
+  const owned = (offer: Offer) => {
+    const keys = grantKeys(offer.product, offer.scope)
+    return !!keys && keys.length > 0 && keys.every((key) => access.full(key))
   }
 
   if (!access.enabled) {
@@ -199,9 +209,13 @@ export function PlansPage({ natal, go }: Props) {
                     <h3>{t(p.name)}{p.key === 'pacote' && <span className="badge">{t('Mais vantajoso')}</span>}</h3>
                     <p className="muted small">{t(p.description)}</p>
                   </div>
-                  <button className="ghost" disabled={!!busy} onClick={() => buy(offer)}>
-                    {busy === p.key ? t('Abrindo…') : price(p.key)}
-                  </button>
+                  {owned(offer) ? (
+                    <button className="ghost owned" onClick={() => go(PRODUCT_ROUTE[p.key])}>✓ {t('Liberado · Abrir')}</button>
+                  ) : (
+                    <button className="ghost" disabled={!!busy} onClick={() => buy(offer)}>
+                      {busy === p.key ? t('Abrindo…') : price(p.key)}
+                    </button>
+                  )}
                 </article>
               )
             })}

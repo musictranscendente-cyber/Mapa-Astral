@@ -916,4 +916,5 @@ export const ES: Record<string, string> = {
   "Pagamento pelo Google Play.": "Pago con Google Play.",
   "Abrir agora →": "Abrir ahora →",
   "Abrir {item} →": "Abrir {item} →",
+  "Liberado · Abrir": "Liberado · Abrir",
 }
