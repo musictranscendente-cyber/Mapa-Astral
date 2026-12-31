@@ -261,7 +261,7 @@ function Main({ auth }: { auth: AuthState }) {
         </div>
       </header>
       {menuOpen && <MainMenu route={route} showPlans={access.enabled} onGo={(r) => { setMenuOpen(false); go(r) }} onClose={() => setMenuOpen(false)} />}
-      {STAGING && <button className="staging-tag" onClick={() => switchSite(false)} title="Voltar para a versão oficial">VERSÃO DE TESTE · voltar à oficial ↩</button>}
+      {STAGING && <button className="staging-tag" onClick={() => switchSite(false)} title="Voltar para a versão oficial">🧪 TESTE · voltar ↩</button>}
       {access.simulated && (
         <button className="sim-pill" onClick={() => go('ajustes')} title="Abrir o simulador em Ajustes">
           🧪 {t('Simulação')} · {access.loggedIn ? (access.plan === 'cosmos' ? 'Cosmos' : access.plan === 'estrela' ? t('Estrela') : t('Grátis')) : t('Sem login')} · {formatBRL(getSim().balance)}
