@@ -10,6 +10,8 @@ import type { Route } from '../App'
 import { locale, t } from '../i18n'
 import { IN_PLAY_APP } from '../lib/platform'
 import { PLAY_BILLING_READY, usePlayPrices } from '../billing/play'
+import { LAST_BUY } from '../billing/api'
+import { isProductKey } from '../billing/rules'
 
 interface Props {
   natal: Chart | null
@@ -39,6 +41,19 @@ const planFeatures = () => ({
 /** Status of a payment coming back from the checkout (`#/planos?status=approved…`). */
 const returnStatus = () => new URLSearchParams(window.location.hash.split('?')[1] ?? '').get('status')
 
+/** Where each purchase is used, for the "Open now" button after buying. */
+const PRODUCT_ROUTE: Record<ProductKey, Route> = {
+  natal: 'mapa', sinastria: 'sinastria', revolucao: 'revolucao', pacote: 'revolucao',
+  previsao30: 'previsoes', previsao90: 'previsoes', previsao12: 'previsoes',
+  retorno_lunar: 'retorno-lunar', progressoes: 'progressoes', astrocarto: 'astrocartografia',
+  estrela_mensal: 'inicio', estrela_anual: 'inicio', cosmos_mensal: 'inicio', cosmos_anual: 'inicio',
+}
+
+/** Product bought before leaving for Mercado Pago / Stripe (same tab session). */
+const lastCheckout = (): ProductKey | null => {
+  try { const k = sessionStorage.getItem(LAST_BUY); return isProductKey(k) ? k : null } catch { return null }
+}
+
 export function PlansPage({ natal, go }: Props) {
   const access = useAccess()
   const currency = useCurrency()
@@ -48,7 +63,8 @@ export function PlansPage({ natal, go }: Props) {
   const price = (k: ProductKey) => playPrices?.get(k) ?? formatPrice(priceOf(k, cur), cur)
   const [busy, setBusy] = useState<string>('')
   const [error, setError] = useState('')
-  const [done, setDone] = useState('')
+  const [done, setDone] = useState<ProductKey | null>(null)
+  const [returned] = useState(lastCheckout)
   const [status] = useState(returnStatus)
   const refresh = access.refresh
 
@@ -68,11 +84,11 @@ export function PlansPage({ natal, go }: Props) {
     const k = typeof offer === 'string' ? offer : offer.product
     setBusy(k)
     setError('')
-    setDone('')
+    setDone(null)
     try {
       await access.buy(offer)
       // Real purchases leave for Mercado Pago; simulated ones finish here.
-      if (access.simulated || IN_PLAY_APP) { setDone(t(PRODUCTS[k].name)); setBusy('') }
+      if (access.simulated || IN_PLAY_APP) { setDone(k); setBusy('') }
     } catch (e) {
       setError(e instanceof Error ? e.message : String(e))
       setBusy('')
@@ -116,8 +132,18 @@ export function PlansPage({ natal, go }: Props) {
       </header>
 
       {access.simulated && <p className="glass pad notice sim">🧪 {t('Simulação ligada: as compras usam o saldo fictício de Ajustes e nada é cobrado.')}</p>}
-      {done && <p className="glass pad notice good">✓ {t(access.simulated ? 'Compra simulada concluída: {item}. O acesso já está liberado.' : 'Compra concluída: {item}. O acesso já está liberado.', { item: done })}</p>}
-      {status === 'approved' && <p className="glass pad notice good">✓ {t('Pagamento aprovado! Seu acesso é liberado em instantes.')}</p>}
+      {done && (
+        <div className="glass pad notice good">
+          <p>✓ {t(access.simulated ? 'Compra simulada concluída: {item}. O acesso já está liberado.' : 'Compra concluída: {item}. O acesso já está liberado.', { item: t(PRODUCTS[done].name) })}</p>
+          <button className="cta" onClick={() => go(PRODUCT_ROUTE[done])}><span>{t('Abrir agora →')}</span></button>
+        </div>
+      )}
+      {status === 'approved' && (
+        <div className="glass pad notice good">
+          <p>✓ {t('Pagamento aprovado! Seu acesso é liberado em instantes.')}</p>
+          {returned && <button className="cta" onClick={() => go(PRODUCT_ROUTE[returned])}><span>{t('Abrir {item} →', { item: t(PRODUCTS[returned].name) })}</span></button>}
+        </div>
+      )}
       {(status === 'pending' || status === 'in_process') && <p className="glass pad notice">⏳ {t('Pagamento em processamento. Assim que for confirmado (no Pix, em segundos), o acesso é liberado automaticamente.')}</p>}
       {status === 'rejected' && <p className="glass pad notice bad">{t('O pagamento não foi aprovado. Você pode tentar de novo com outra forma de pagamento.')}</p>}
 

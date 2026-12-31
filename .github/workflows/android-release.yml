@@ -14,9 +14,9 @@ on:
         required: true
         default: '1.0.1'
       track:
-        description: 'Faixa da Play (alpha = teste fechado, internal, production) ou none para só gerar'
+        description: 'Faixa da Play (internal = teste interno, production) ou none para só gerar'
         required: true
-        default: 'alpha'
+        default: 'internal'
 
 jobs:
   build:
@@ -64,6 +64,10 @@ jobs:
           # Components the launcher enables or uses at start-up must be in the manifest.
           for c in LauncherActivity ManageDataLauncherActivity PaymentActivity; do
             grep -q "$c" app/src/main/AndroidManifest.xml && echo "ok: $c" || { echo "::error::Falta $c no AndroidManifest"; exit 1; }
+          done
+          # Every trusted origin (official site and test copy) must be in the app's asset statements.
+          for o in $(jq -r '.host, (.additionalTrustedOrigins // [])[]' twa-manifest.json); do
+            grep -rq "$o" app/src/main/res && echo "ok: origem $o" || { echo "::error::Origem $o não entrou no app"; exit 1; }
           done
           yes | bubblewrap build --skipPwaValidation
           ls -la *.aab

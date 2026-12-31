@@ -8,7 +8,7 @@ on:
         description: 'Version code já enviado (ex.: 4)'
         required: true
       track:
-        description: 'Faixa: internal, alpha ou production'
+        description: 'Faixa: internal ou production'
         required: true
         default: 'internal'
       version_name:

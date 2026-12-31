@@ -30,5 +30,6 @@
   "isChromeOSOnly": false,
   "isMetaQuest": false,
   "fullScopeUrl": "https://cosmicsky.app/",
+  "additionalTrustedOrigins": ["ccr-3d325bfd-3dmxo7-mapa-astral.raalquimianatural.workers.dev"],
   "minSdkVersion": 24
 }

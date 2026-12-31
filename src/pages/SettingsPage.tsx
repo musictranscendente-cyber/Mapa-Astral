@@ -10,6 +10,7 @@ import { SimulatorCard } from '../components/SimulatorCard'
 import { StatsCard } from '../components/StatsCard'
 import type { Route } from '../App'
 import { LangPicker } from '../components/LangPicker'
+import { STAGING, switchSite } from '../lib/platform'
 import { locale, t } from '../i18n'
 
 const TOPICS: [keyof NotifyTopics, string, string][] = [
@@ -65,6 +66,16 @@ export function SettingsPage({ natal, settings, setSettings, go }: Props) {
 
       {access.owner && <StatsCard />}
       {access.owner && <SimulatorCard go={go} />}
+      {access.owner && !STAGING && (
+        <section className="glass pad settings-card">
+          <div className="section-title">
+            <h2>🧪 Versão de teste</h2>
+            <span className="sim-badge">Só você vê</span>
+          </div>
+          <p className="muted small">Abre a cópia de teste com as mudanças ainda não publicadas. Dentro do app da Play, as compras usam o cartão de teste da Play. Na primeira vez, entre na conta de novo.</p>
+          <button className="ghost" onClick={() => switchSite(true)}>Abrir versão de teste →</button>
+        </section>
+      )}
 
       <section className="glass pad settings-card">
         <h2>☽ {t('Notificação diária')}</h2>

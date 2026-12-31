@@ -1,5 +1,7 @@
 # Cosmic Sky — vendas pelo Google Play (app)
 
+> Situação (31/12/2026): produtos criados e ativos pela conta de serviço; versão 1.0.3 (com faturamento) no **teste interno**, testada com compra; o AAB é gerado e enviado pelo workflow **Android — gerar e enviar AAB** e movido entre faixas pelo **Play — publicar versão numa faixa** (internal → production).
+
 No app da Play, as compras usam o faturamento do Google Play (regra da loja). O site continua com Mercado Pago e Stripe.
 O Google fica com **15%** de cada venda. O código já está pronto; faltam os passos abaixo, na ordem.
 
