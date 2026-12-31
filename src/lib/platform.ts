@@ -22,3 +22,13 @@ export const IN_PLAY_APP = detect()
 
 /** Test copy of the site (Cloudflare preview of a branch): not counted in the stats, marked on screen. */
 export const STAGING = typeof window !== 'undefined' && (window.location.hostname.endsWith('.workers.dev') || window.location.hostname.startsWith('teste.'))
+
+/** The test copy (Cloudflare preview of the working branch) and the official site. */
+export const STAGING_URL = 'https://ccr-3d325bfd-3dmxo7-mapa-astral.raalquimianatural.workers.dev/'
+export const OFFICIAL_URL = 'https://cosmicsky.app/'
+
+/** Switches between the official site and the test copy, keeping the current page (and the Play app mode). */
+export function switchSite(toTest: boolean) {
+  const base = toTest ? STAGING_URL : OFFICIAL_URL
+  window.location.href = `${base}${IN_PLAY_APP ? '?playapp=1' : ''}${window.location.hash}`
+}
