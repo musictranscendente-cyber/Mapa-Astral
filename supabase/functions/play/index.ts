@@ -49,6 +49,7 @@ interface ProductPurchase {
   consumptionState?: number // 0 yet to be consumed, 1 consumed
   orderId?: string
   regionCode?: string
+  purchaseType?: number // 0 test (license testers), 1 promo code, 2 rewarded
 }
 
 Deno.serve(async (req) => {
@@ -93,7 +94,9 @@ Deno.serve(async (req) => {
     if (!grants) return json({ status: 'invalid', error: 'scope' })
     const label = typeof body.label === 'string' ? body.label.slice(0, 80) : null
     const source = typeof body.source === 'string' && body.source.trim() ? body.source.trim().toLowerCase().slice(0, 60) : 'direto'
-    const base = { user_id: user.id, product: sku, label, grants, amount: priceOf(sku, brazil ? 'BRL' : 'USD'), mp_payment_id: ref }
+    // Test purchases (license testers' test card) unlock access but are not sales: amount 0 keeps them out of the panel.
+    const amount = purchase.purchaseType === 0 ? 0 : priceOf(sku, brazil ? 'BRL' : 'USD')
+    const base = { user_id: user.id, product: sku, label, grants, amount, mp_payment_id: ref }
     let ins = await admin.from('purchases').insert({ ...base, source }).select('id, user_id, product, status').single()
     if (ins.error) ins = await admin.from('purchases').insert(base).select('id, user_id, product, status').single()
     if (ins.error) {
