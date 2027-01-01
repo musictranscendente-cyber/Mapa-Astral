@@ -14,6 +14,9 @@ export type SyncStatus = 'off' | 'syncing' | 'synced' | 'error'
 const KEY = 'mapa-astral:profiles'
 const ACTIVE = 'mapa-astral:active'
 const SETTINGS = 'mapa-astral:settings'
+/** Which account the charts on this device were last synced with (and which charts were its). */
+const OWNER = 'mapa-astral:profiles-owner'
+type Owner = { uid: string; ids: string[] }
 
 function read<T>(key: string, fallback: T): T {
   try {
@@ -46,6 +49,10 @@ export function useProfiles(userId: string | null = null) {
   const current = useRef(profiles)
   useEffect(() => { current.current = profiles; write(KEY, profiles) }, [profiles])
   useEffect(() => write(ACTIVE, activeId), [activeId])
+  // While signed in and synced, every chart on the device belongs to this account.
+  useEffect(() => {
+    if (userId && syncState.uid === userId && syncState.status === 'synced') write(OWNER, { uid: userId, ids: profiles.map((p) => p.id) })
+  }, [profiles, userId, syncState])
 
   useEffect(() => {
     if (!userId) return
@@ -53,11 +60,16 @@ export function useProfiles(userId: string | null = null) {
     ;(async () => {
       try {
         const remote = await fetchRemoteProfiles()
-        const local = read<Profile[]>(KEY, [])
+        let local = read<Profile[]>(KEY, [])
+        // Another account used this device before (signed out without clearing): its charts stay
+        // out of this account. Only charts made while signed out are brought along.
+        const owner = read<Owner | null>(OWNER, null)
+        if (owner && owner.uid !== userId) local = local.filter((p) => !owner.ids.includes(p.id))
         const { merged, toUpload } = mergeProfiles(local, remote)
         await upsertRemoteProfiles(toUpload)
         if (cancelled) return
         setProfiles(merged)
+        write(OWNER, { uid: userId, ids: merged.map((p) => p.id) })
         setSyncState({ uid: userId, status: 'synced' })
       } catch {
         if (!cancelled) setSyncState({ uid: userId, status: 'error' })
@@ -96,6 +108,7 @@ export function useProfiles(userId: string | null = null) {
   const clearLocal = useCallback(() => {
     setProfiles([])
     setActiveId(null)
+    write(OWNER, null)
   }, [])
 
   const active = profiles.find((p) => p.id === activeId) ?? profiles[0] ?? null
