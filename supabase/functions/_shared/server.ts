@@ -37,13 +37,14 @@ export async function loadAccess(admin: SupabaseClient, userId: string): Promise
   return buildAccess(ent.data as EntitlementRow | null, (pur.data ?? []) as PurchaseRow[], (log.data ?? []) as AnalysisLogRow[])
 }
 
-export const APP_URL = Deno.env.get('APP_URL') ?? 'https://musictranscendente-cyber.github.io/Mapa-Astral/'
+export const APP_URL = Deno.env.get('APP_URL') ?? 'https://cosmicsky.app/'
 
 /** Where the app lives on each address it is served from (checkout returns the buyer to the same one). */
 const APP_ORIGINS: Record<string, string> = {
   'https://cosmicsky.app': 'https://cosmicsky.app/',
   'https://www.cosmicsky.app': 'https://cosmicsky.app/',
-  'https://musictranscendente-cyber.github.io': 'https://musictranscendente-cyber.github.io/Mapa-Astral/',
+  // The old GitHub Pages address now only redirects to cosmicsky.app.
+  'https://musictranscendente-cyber.github.io': 'https://cosmicsky.app/',
 }
 
 /** The app URL the request came from, or APP_URL for unknown origins. */
