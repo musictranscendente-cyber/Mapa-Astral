@@ -17,8 +17,8 @@ O app funciona sem login. Quando estas variáveis existem no build, aparecem a t
 
 Em **Authentication → URL Configuration**:
 
-- **Site URL:** `https://musictranscendente-cyber.github.io/Mapa-Astral/`
-- **Redirect URLs:** adicione `https://musictranscendente-cyber.github.io/Mapa-Astral/` e `http://localhost:5173/`
+- **Site URL:** `https://cosmicsky.app`
+- **Redirect URLs:** `https://cosmicsky.app/**`, `https://www.cosmicsky.app/**`, `https://*-mapa-astral.raalquimianatural.workers.dev/**` (versão de teste) e `http://localhost:5173/`
 
 ## 3. Entrar com e-mail (código de 6 dígitos)
 
